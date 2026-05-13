@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Daily Values</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #f8f9fa; color: #333; }
+        h1 { text-align: center; color: #2c7a7b; margin-bottom: 30px; }
+        .card { background: white; border-radius: 16px; padding: 20px; margin: 15px 0; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        button { width: 100%; padding: 22px; margin: 12px 0; font-size: 20px; border: none; border-radius: 12px; background: #2c7a7b; color: white; }
+        button.secondary { background: #e2e8f0; color: #333; }
+        .total { font-size: 22px; font-weight: bold; text-align: center; padding: 18px; border-radius: 12px; background: #d4edda; }
+        .breathe-circle { width: 170px; height: 170px; border-radius: 50%; margin: 25px auto; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; color: #2c7a7b; transition: all 4s ease-in-out; border: 10px solid #2c7a7b; }
+    </style>
+</head>
+<body>
+    <h1>My Daily Values</h1>
+
+    <div class="card">
+        <button onclick="logFood()">+ Log Food / Drink</button>
+        <button onclick="logMeds()">+ Log Medications</button>
+        <button onclick="logVitals()">+ Log Vitals (BP & BPM)</button>
+    </div>
+
+    <div class="card">
+        <div class="total" id="sodium-total">Daily Sodium: 0 mg</div>
+    </div>
+
+    <div class="card">
+        <h2>How I Feel Today</h2>
+        <textarea id="reflection" rows="4" placeholder="How did today feel? Energy, pain, dizziness..."></textarea>
+        <button onclick="saveReflection()">Save Reflection</button>
+    </div>
+
+    <div class="card">
+        <h2>Calm Breathing</h2>
+        <div id="breathe-circle" class="breathe-circle">Inhale</div>
+        <button onclick="startBreathing()">Start Breathing Exercise</button>
+        <button onclick="stopBreathing()" class="secondary">Stop</button>
+    </div>
+
+    <div class="card">
+        <button onclick="showHistory()" class="secondary">View Past Days</button>
+        <button onclick="exportData()" class="secondary">Export All Data</button>
+    </div>
+
+    <script>
+        let today = new Date().toISOString().split('T')[0];
+        let data = JSON.parse(localStorage.getItem('dailyValues')) || {};
+        if (!data[today]) data[today] = { sodium: 0, meds: [], reflection: "", vitals: {} };
+
+        function logFood() {
+            const sodium = prompt("Sodium amount for this item (mg)?\n\nExamples:\nApple = 150\nPickle = 320\nSoup = 480");
+            if (sodium && !isNaN(sodium)) {
+                data[today].sodium += parseInt(sodium);
+                document.getElementById('sodium-total').textContent = `Daily Sodium: ${data[today].sodium} mg`;
+                saveData();
+            }
+        }
+
+        function logMeds() {
+            const entry = prompt("What medication and how much taken?\nExample: Roxicodone 3");
+            if (entry) {
+                data[today].meds.push(entry);
+                saveData();
+                alert("Logged: " + entry);
+            }
+        }
+
+        function logVitals() {
+            const bp = prompt("Blood Pressure (example: 142/78)");
+            const bpm = prompt("Heart Rate (BPM)");
+            if (bp || bpm) {
+                data[today].vitals = { bp: bp || "-", bpm: bpm || "-" };
+                saveData();
+                alert("Vitals saved for today");
+            }
+        }
+
+        function saveReflection() {
+            data[today].reflection = document.getElementById('reflection').value;
+            saveData();
+            alert("Reflection saved");
+        }
+
+        function saveData() {
+            localStorage.setItem('dailyValues', JSON.stringify(data));
+        }
+
+        function showHistory() {
+            let text = "Past Days:\n\n";
+            Object.keys(data).sort().reverse().slice(0,10).forEach(date => {
+                const d = data[date];
+                text += `${date}\nSodium: ${d.sodium} mg\nMeds: ${d.meds.join(", ") || "None"}\nBP: ${d.vitals.bp || "-"} | BPM: ${d.vitals.bpm || "-"}\nFeel: ${d.reflection ? d.reflection.substring(0,80) : "-"}\n\n`;
+            });
+            alert(text);
+        }
+
+        function exportData() {
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], {type: "application/json"});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "My-Daily-Values.json";
+            a.click();
+        }
+
+        let breathingInterval = null;
+        function startBreathing() {
+            stopBreathing();
+            const circle = document.getElementById('breathe-circle');
+            let phase = 0;
+            const phases = ["Inhale", "Hold", "Exhale", "Hold"];
+            breathingInterval = setInterval(() => {
+                circle.textContent = phases[phase];
+                phase = (phase + 1) % 4;
+            }, 4000);
+        }
+        function stopBreathing() {
+            if (breathingInterval) clearInterval(breathingInterval);
+            document.getElementById('breathe-circle').textContent = "Inhale";
+        }
+
+        // Init
+        document.getElementById('sodium-total').textContent = `Daily Sodium: ${data[today].sodium} mg`;
+    </script>
+</body>
+</html>
