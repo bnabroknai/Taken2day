@@ -1,0 +1,1 @@
+This is a simple and easy to use tracker to assist with food and medication intake daily while allowing the user to adjust the amounts and log how those changes effect them. a few extras like a timed breathing guide to regulate. also easily export to save data as notes for doctors if needed
