@@ -1,130 +1,488 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="light" lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Daily Values</title>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>My Daily Values - Health Tracker</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface": "#f7f9fc",
+                        "on-primary-container": "#7697cc",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed-dim": "#ffb68f",
+                        "tertiary-container": "#502000",
+                        "primary": "#001938",
+                        "surface-container-high": "#e6e8eb",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed": "#001b3c",
+                        "on-surface": "#191c1e",
+                        "on-secondary-fixed-variant": "#00522e",
+                        "on-tertiary-fixed": "#331200",
+                        "error": "#ba1a1a",
+                        "primary-fixed-dim": "#a7c8ff",
+                        "on-background": "#191c1e",
+                        "secondary-container": "#9af2b9",
+                        "inverse-primary": "#a7c8ff",
+                        "outline": "#737780",
+                        "on-primary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed-dim": "#81d9a1",
+                        "primary-fixed": "#d5e3ff",
+                        "surface-bright": "#f7f9fc",
+                        "inverse-surface": "#2d3133",
+                        "on-tertiary": "#ffffff",
+                        "outline-variant": "#c3c6d0",
+                        "tertiary-fixed": "#ffdbca",
+                        "on-surface-variant": "#43474f",
+                        "on-primary-fixed-variant": "#244777",
+                        "surface-dim": "#d8dadd",
+                        "on-secondary-container": "#0e7143",
+                        "surface-variant": "#e0e3e6",
+                        "background": "#f7f9fc",
+                        "surface-tint": "#3e5f91",
+                        "tertiary": "#301000",
+                        "on-tertiary-fixed-variant": "#703714",
+                        "inverse-on-surface": "#eff1f4",
+                        "surface-container-highest": "#e0e3e6",
+                        "error-container": "#ffdad6",
+                        "secondary": "#046d3f",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed": "#002110",
+                        "primary-container": "#002e5d",
+                        "on-tertiary-container": "#ce845a",
+                        "surface-container": "#eceef1",
+                        "surface-container-low": "#f2f4f7",
+                        "secondary-fixed": "#9df5bc"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "section-gap": "32px",
+                        "stack-gap": "16px",
+                        "gutter": "24px",
+                        "margin-desktop": "48px",
+                        "margin-mobile": "20px",
+                        "touch-target-min": "64px"
+                    }
+                },
+            },
+        }
+    </script>
     <style>
-        body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #f8f9fa; color: #333; }
-        h1 { text-align: center; color: #2c7a7b; margin-bottom: 30px; }
-        .card { background: white; border-radius: 16px; padding: 20px; margin: 15px 0; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        button { width: 100%; padding: 22px; margin: 12px 0; font-size: 20px; border: none; border-radius: 12px; background: #2c7a7b; color: white; }
-        button.secondary { background: #e2e8f0; color: #333; }
-        .total { font-size: 22px; font-weight: bold; text-align: center; padding: 18px; border-radius: 12px; background: #d4edda; }
-        .breathe-circle { width: 170px; height: 170px; border-radius: 50%; margin: 25px auto; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; color: #2c7a7b; transition: all 4s ease-in-out; border: 10px solid #2c7a7b; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+            color: #191c1e;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            user-select: none;
+        }
+        .active-tap:active {
+            transform: scale(0.96);
+            transition: transform 0.1s;
+        }
+        .progress-gradient {
+            background: linear-gradient(90deg, #046d3f 0%, #9af2b9 100%);
+        }
+        .bento-shadow {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .modal-enter { animation: modalEnter 0.3s ease-out; }
+        @keyframes modalEnter {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        /* Custom number input for easier typing */
+        input[type="number"] { font-size: 24px; padding: 12px; }
+        textarea { font-size: 20px; padding: 12px; }
     </style>
 </head>
-<body>
-    <h1>My Daily Values</h1>
+<body class="bg-surface pb-32">
+    <!-- TopAppBar -->
+    <nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center bg-surface px-margin-mobile h-[64px] shadow-sm">
+        <div class="flex items-center gap-3">
+            <h1 class="font-bold text-2xl text-primary tracking-tight">Health Tracker</h1>
+        </div>
+        <button onclick="exportData()" class="w-[48px] h-[48px] flex items-center justify-center rounded-full hover:bg-surface-container-high active-tap">
+            <span class="material-symbols-outlined text-primary text-[32px]">ios_share</span>
+        </button>
+    </nav>
 
-    <div class="card">
-        <button onclick="logFood()">+ Log Food / Drink</button>
-        <button onclick="logMeds()">+ Log Medications</button>
-        <button onclick="logVitals()">+ Log Vitals (BP & BPM)</button>
-    </div>
+    <main class="mt-[84px] px-margin-mobile flex flex-col gap-stack-gap max-w-2xl mx-auto">
+        <!-- Daily Sodium Card -->
+        <section class="bg-surface-container-lowest p-6 rounded-3xl bento-shadow border border-outline-variant/30">
+            <div class="flex justify-between items-start mb-4">
+                <h2 class="font-semibold text-sm text-on-surface-variant uppercase tracking-wider">Daily Sodium</h2>
+                <span class="material-symbols-outlined text-secondary text-[32px]">nutrition</span>
+            </div>
+            <div class="flex items-baseline gap-2 mb-6">
+                <span id="sodium-value" class="text-4xl font-bold text-primary">0</span>
+                <span class="text-xl text-on-surface-variant">mg / 2,300 mg</span>
+            </div>
+            <div class="w-full h-[20px] bg-surface-container-high rounded-full overflow-hidden">
+                <div id="sodium-progress" class="h-full progress-gradient w-[0%] rounded-full transition-all duration-500"></div>
+            </div>
+            <p id="sodium-remaining" class="mt-4 text-lg text-on-surface-variant italic">You have 2,300 mg left for today.</p>
+        </section>
 
-    <div class="card">
-        <div class="total" id="sodium-total">Daily Sodium: 0 mg</div>
-    </div>
+        <!-- Primary Log Actions -->
+        <div class="grid grid-cols-2 gap-stack-gap">
+            <button onclick="openFoodModal()" class="flex flex-col items-center justify-center bg-primary text-on-primary h-[140px] rounded-3xl bento-shadow active-tap hover:bg-primary-container transition-colors p-4">
+                <span class="material-symbols-outlined text-[48px] mb-2" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+                <span class="text-xl font-semibold">Log Food</span>
+            </button>
+            <button onclick="openMedsModal()" class="flex flex-col items-center justify-center bg-primary text-on-primary h-[140px] rounded-3xl bento-shadow active-tap hover:bg-primary-container transition-colors p-4">
+                <span class="material-symbols-outlined text-[48px] mb-2" style="font-variation-settings: 'FILL' 1;">medication</span>
+                <span class="text-xl font-semibold">Log Meds</span>
+            </button>
+        </div>
 
-    <div class="card">
-        <h2>How I Feel Today</h2>
-        <textarea id="reflection" rows="4" placeholder="How did today feel? Energy, pain, dizziness..."></textarea>
-        <button onclick="saveReflection()">Save Reflection</button>
-    </div>
+        <!-- Log Vitals Section -->
+        <section class="bg-surface-container-lowest p-6 rounded-3xl bento-shadow border border-outline-variant/30">
+            <h2 class="text-2xl font-bold text-primary mb-4">Log Vitals</h2>
+            <button onclick="openVitalsModal()" class="w-full h-16 flex items-center justify-between px-6 bg-secondary-container text-on-secondary-container rounded-2xl active-tap">
+                <div class="flex items-center gap-4">
+                    <span class="material-symbols-outlined text-[32px]">favorite</span>
+                    <span class="text-xl font-semibold">BP & Heart Rate</span>
+                </div>
+                <span id="vitals-summary" class="text-lg font-medium opacity-70">-/- | - BPM</span>
+                <span class="material-symbols-outlined text-[32px]">chevron_right</span>
+            </button>
+        </section>
 
-    <div class="card">
-        <h2>Calm Breathing</h2>
-        <div id="breathe-circle" class="breathe-circle">Inhale</div>
-        <button onclick="startBreathing()">Start Breathing Exercise</button>
-        <button onclick="stopBreathing()" class="secondary">Stop</button>
-    </div>
+        <!-- Mood Scale -->
+        <section class="bg-surface-container-lowest p-6 rounded-3xl bento-shadow border border-outline-variant/30">
+            <h2 class="text-2xl font-bold text-primary mb-6 text-center">How I Feel Today</h2>
+            <div class="flex justify-between items-center px-2">
+                <button onclick="setMood('Sad')" id="mood-Sad" class="mood-btn flex flex-col items-center gap-2 group active-tap">
+                    <div class="w-20 h-20 bg-surface-container flex items-center justify-center rounded-2xl transition-colors">
+                        <span class="text-[48px]">☹️</span>
+                    </div>
+                    <span class="text-lg font-medium text-on-surface-variant">Sad</span>
+                </button>
+                <button onclick="setMood('Neutral')" id="mood-Neutral" class="mood-btn flex flex-col items-center gap-2 group active-tap">
+                    <div class="w-20 h-20 bg-surface-container flex items-center justify-center rounded-2xl transition-colors">
+                        <span class="text-[48px]">😐</span>
+                    </div>
+                    <span class="text-lg font-medium text-on-surface-variant">Neutral</span>
+                </button>
+                <button onclick="setMood('Happy')" id="mood-Happy" class="mood-btn flex flex-col items-center gap-2 group active-tap">
+                    <div class="w-20 h-20 bg-surface-container flex items-center justify-center rounded-2xl transition-colors">
+                        <span class="text-[48px]">🙂</span>
+                    </div>
+                    <span class="text-lg font-medium text-on-surface-variant">Happy</span>
+                </button>
+            </div>
+            <textarea id="reflection" oninput="saveReflection()" rows="3" class="w-full mt-6 bg-surface p-4 rounded-2xl border-2 border-outline-variant focus:border-primary outline-none text-xl" placeholder="Write more about how you feel..."></textarea>
+        </section>
 
-    <div class="card">
-        <button onclick="showHistory()" class="secondary">View Past Days</button>
-        <button onclick="exportData()" class="secondary">Export All Data</button>
+        <!-- Calm Breathing Exercise -->
+        <section id="breathing-card" class="relative overflow-hidden bg-primary-container text-white p-6 rounded-3xl bento-shadow min-h-[160px] flex flex-col justify-between">
+            <div class="relative z-10">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="material-symbols-outlined text-secondary-fixed">airwave</span>
+                    <h2 id="breathing-title" class="text-2xl font-bold">Calm Breathing</h2>
+                </div>
+                <p id="breathing-status" class="text-lg opacity-80">Take a moment for yourself.</p>
+            </div>
+            <div id="breathing-circle" class="hidden absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 border-8 border-white/30 rounded-full flex items-center justify-center transition-all duration-[4000ms] ease-in-out">
+                <span id="breathing-prompt" class="text-xl font-bold">Inhale</span>
+            </div>
+            <button id="breathing-btn" onclick="toggleBreathing()" class="relative z-10 w-full h-16 bg-secondary text-white rounded-2xl font-bold text-xl active-tap mt-4 flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined">play_arrow</span>
+                Start Exercise
+            </button>
+        </section>
+    </main>
+
+    <!-- BottomNavBar -->
+    <nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-4 pt-2 bg-surface border-t-2 border-outline-variant shadow-[0_-4px_20px_rgba(0,0,0,0.08)] rounded-t-xl">
+        <button onclick="scrollToTop()" class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-xl px-8 py-2 active-tap h-[80px]">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+            <span class="text-sm font-bold">Home</span>
+        </button>
+        <button onclick="openHistoryModal()" class="flex flex-col items-center justify-center text-on-surface-variant px-8 py-2 hover:bg-surface-container-low active-tap h-[80px]">
+            <span class="material-symbols-outlined">history</span>
+            <span class="text-sm font-bold">History</span>
+        </button>
+    </nav>
+
+    <!-- Modal Container -->
+    <div id="modal-backdrop" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity duration-300">
+        <div id="modal-box" class="bg-white rounded-[32px] p-8 w-full max-w-md bento-shadow modal-enter">
+            <h2 id="modal-title" class="text-3xl font-bold text-primary mb-6">Log Food</h2>
+            <div id="modal-content" class="flex flex-col gap-6">
+                <!-- Content Injected Here -->
+            </div>
+            <div class="flex gap-4 mt-10">
+                <button onclick="closeModal()" class="flex-1 h-16 rounded-2xl bg-surface-container-high font-bold text-xl text-on-surface active-tap">Cancel</button>
+                <button id="modal-save-btn" class="flex-1 h-16 rounded-2xl bg-primary text-on-primary font-bold text-xl active-tap">Save</button>
+            </div>
+        </div>
     </div>
 
     <script>
         let today = new Date().toISOString().split('T')[0];
         let data = JSON.parse(localStorage.getItem('dailyValues')) || {};
-        if (!data[today]) data[today] = { sodium: 0, meds: [], reflection: "", vitals: {} };
+        if (!data[today]) data[today] = { sodium: 0, meds: [], reflection: "", vitals: {}, mood: "" };
 
-        function logFood() {
-            const sodium = prompt("Sodium amount for this item (mg)?\n\nExamples:\nApple = 150\nPickle = 320\nSoup = 480");
-            if (sodium && !isNaN(sodium)) {
-                data[today].sodium += parseInt(sodium);
-                document.getElementById('sodium-total').textContent = `Daily Sodium: ${data[today].sodium} mg`;
-                saveData();
-            }
-        }
+        // Initialization
+        window.onload = () => {
+            updateDashboard();
+            document.getElementById('reflection').value = data[today].reflection || "";
+        };
 
-        function logMeds() {
-            const entry = prompt("What medication and how much taken?\nExample: Roxicodone 3");
-            if (entry) {
-                data[today].meds.push(entry);
-                saveData();
-                alert("Logged: " + entry);
-            }
-        }
+        function updateDashboard() {
+            // Sodium
+            const sodium = data[today].sodium;
+            document.getElementById('sodium-value').textContent = sodium.toLocaleString();
+            const limit = 2300;
+            const percentage = Math.min((sodium / limit) * 100, 100);
+            document.getElementById('sodium-progress').style.width = percentage + '%';
 
-        function logVitals() {
-            const bp = prompt("Blood Pressure (example: 142/78)");
-            const bpm = prompt("Heart Rate (BPM)");
-            if (bp || bpm) {
-                data[today].vitals = { bp: bp || "-", bpm: bpm || "-" };
-                saveData();
-                alert("Vitals saved for today");
-            }
-        }
+            const remaining = limit - sodium;
+            const remainingText = remaining >= 0 ?
+                `You have ${remaining.toLocaleString()} mg left for today.` :
+                `You are ${Math.abs(remaining).toLocaleString()} mg over your limit!`;
+            document.getElementById('sodium-remaining').textContent = remainingText;
+            document.getElementById('sodium-remaining').className = remaining >= 0 ?
+                "mt-4 text-lg text-on-surface-variant italic" :
+                "mt-4 text-lg text-error font-bold italic";
 
-        function saveReflection() {
-            data[today].reflection = document.getElementById('reflection').value;
+            // Vitals
+            const vitals = data[today].vitals;
+            document.getElementById('vitals-summary').textContent =
+                (vitals.bp || "-/-") + " | " + (vitals.bpm || "-") + " BPM";
+
+            // Mood
+            updateMoodUI();
+
             saveData();
-            alert("Reflection saved");
         }
 
         function saveData() {
             localStorage.setItem('dailyValues', JSON.stringify(data));
         }
 
-        function showHistory() {
-            let text = "Past Days:\n\n";
-            Object.keys(data).sort().reverse().slice(0,10).forEach(date => {
-                const d = data[date];
-                text += `${date}\nSodium: ${d.sodium} mg\nMeds: ${d.meds.join(", ") || "None"}\nBP: ${d.vitals.bp || "-"} | BPM: ${d.vitals.bpm || "-"}\nFeel: ${d.reflection ? d.reflection.substring(0,80) : "-"}\n\n`;
+        // --- Modals ---
+        const backdrop = document.getElementById('modal-backdrop');
+        const content = document.getElementById('modal-content');
+        const title = document.getElementById('modal-title');
+        const saveBtn = document.getElementById('modal-save-btn');
+
+        function openModal(t, html, onSave) {
+            title.textContent = t;
+            content.innerHTML = html;
+            backdrop.classList.remove('hidden');
+            saveBtn.onclick = () => {
+                onSave();
+                closeModal();
+                updateDashboard();
+            };
+        }
+
+        function closeModal() {
+            backdrop.classList.add('hidden');
+        }
+
+        function openFoodModal() {
+            const html = `
+                <div>
+                    <label class="block text-lg font-bold mb-2">Sodium Amount (mg)</label>
+                    <input type="number" id="input-sodium" class="w-full border-2 border-outline rounded-2xl p-4 text-2xl" placeholder="e.g. 150" autofocus>
+                    <div class="grid grid-cols-2 gap-2 mt-4">
+                        <button onclick="document.getElementById('input-sodium').value=150" class="p-3 bg-surface rounded-xl text-sm border font-bold">Apple (150)</button>
+                        <button onclick="document.getElementById('input-sodium').value=320" class="p-3 bg-surface rounded-xl text-sm border font-bold">Pickle (320)</button>
+                        <button onclick="document.getElementById('input-sodium').value=480" class="p-3 bg-surface rounded-xl text-sm border font-bold">Soup (480)</button>
+                        <button onclick="document.getElementById('input-sodium').value=1200" class="p-3 bg-surface rounded-xl text-sm border font-bold">Fast Food (1200)</button>
+                    </div>
+                </div>
+            `;
+            openModal("Log Sodium", html, () => {
+                const val = parseInt(document.getElementById('input-sodium').value);
+                if (val) data[today].sodium += val;
             });
-            alert(text);
         }
 
+        function openMedsModal() {
+            const html = `
+                <div>
+                    <label class="block text-lg font-bold mb-2">Medication Name</label>
+                    <input type="text" id="input-med-name" class="w-full border-2 border-outline rounded-2xl p-4 text-xl mb-4" placeholder="e.g. Aspirin">
+                    <label class="block text-lg font-bold mb-2">Dosage / Notes</label>
+                    <input type="text" id="input-med-dose" class="w-full border-2 border-outline rounded-2xl p-4 text-xl" placeholder="e.g. 1 tablet">
+                </div>
+            `;
+            openModal("Log Medication", html, () => {
+                const name = document.getElementById('input-med-name').value;
+                const dose = document.getElementById('input-med-dose').value;
+                if (name) data[today].meds.push(`${name} (${dose || '1 take'})`);
+            });
+        }
+
+        function openVitalsModal() {
+            const html = `
+                <div class="flex flex-col gap-4">
+                    <div>
+                        <label class="block text-lg font-bold mb-2 text-error">Blood Pressure (BP)</label>
+                        <input type="text" id="input-bp" class="w-full border-2 border-outline rounded-2xl p-4 text-xl" placeholder="120/80">
+                    </div>
+                    <div>
+                        <label class="block text-lg font-bold mb-2 text-primary">Heart Rate (BPM)</label>
+                        <input type="number" id="input-bpm" class="w-full border-2 border-outline rounded-2xl p-4 text-xl" placeholder="72">
+                    </div>
+                </div>
+            `;
+            openModal("Log Vitals", html, () => {
+                const bp = document.getElementById('input-bp').value;
+                const bpm = document.getElementById('input-bpm').value;
+                if (bp || bpm) data[today].vitals = { bp: bp || data[today].vitals.bp, bpm: bpm || data[today].vitals.bpm };
+            });
+        }
+
+        function setMood(m) {
+            data[today].mood = m;
+            updateMoodUI();
+            saveData();
+        }
+
+        function updateMoodUI() {
+            document.querySelectorAll('.mood-btn div').forEach(el => {
+                el.className = "w-20 h-20 bg-surface-container flex items-center justify-center rounded-2xl transition-colors";
+            });
+            document.querySelectorAll('.mood-btn span.text-lg').forEach(el => {
+                el.classList.remove('font-bold', 'text-primary');
+            });
+
+            if (data[today].mood) {
+                const btn = document.getElementById('mood-' + data[today].mood);
+                if (btn) {
+                    const div = btn.querySelector('div');
+                    const label = btn.querySelector('span.text-lg');
+                    if (data[today].mood === 'Happy') div.classList.add('bg-secondary-container', 'shadow-inner');
+                    else if (data[today].mood === 'Sad') div.classList.add('bg-error-container');
+                    else div.classList.add('bg-primary-fixed');
+                    label.classList.add('font-bold', 'text-primary');
+                }
+            }
+        }
+
+        function saveReflection() {
+            data[today].reflection = document.getElementById('reflection').value;
+            saveData();
+        }
+
+        function openHistoryModal() {
+            let html = `<div class="max-h-[60vh] overflow-y-auto pr-2 flex flex-col gap-4">`;
+            const dates = Object.keys(data).sort().reverse();
+            dates.forEach(d => {
+                const day = data[d];
+                html += `
+                    <div class="p-4 bg-surface rounded-2xl border border-outline-variant">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-primary">${d}</span>
+                            <span class="text-lg">${day.mood === 'Happy' ? '🙂' : day.mood === 'Sad' ? '☹️' : day.mood === 'Neutral' ? '😐' : ''}</span>
+                        </div>
+                        <div class="text-sm grid grid-cols-2 gap-x-2">
+                            <span>Sodium: <b>${day.sodium}mg</b></span>
+                            <span>BP: <b>${day.vitals.bp || '-'}</b></span>
+                            <span>BPM: <b>${day.vitals.bpm || '-'}</b></span>
+                        </div>
+                        <div class="text-sm mt-2 border-t pt-2 italic opacity-70">${day.reflection ? day.reflection.substring(0, 50) + '...' : 'No reflection'}</div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            openModal("Past 10 Days", html, () => {});
+            saveBtn.textContent = "Close";
+            saveBtn.onclick = closeModal;
+        }
+
+        // --- Export ---
         function exportData() {
-            const json = JSON.stringify(data, null, 2);
-            const blob = new Blob([json], {type: "application/json"});
-            const url = URL.createObjectURL(blob);
+            let csv = "Date,Sodium(mg),BloodPressure,HeartRate(BPM),Mood,Medications,Reflection\n";
+            Object.keys(data).sort().reverse().forEach(date => {
+                const d = data[date];
+                const meds = d.meds.join(" | ").replace(/,/g, " ");
+                const refl = d.reflection.replace(/,/g, " ").replace(/\n/g, " ");
+                csv += `${date},${d.sodium},${d.vitals.bp || "-"},${d.vitals.bpm || "-"},${d.mood || "-"},"${meds}","${refl}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url;
-            a.download = "My-Daily-Values.json";
+            a.setAttribute('hidden', '');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `Health-History-${today}.csv`);
+            document.body.appendChild(a);
             a.click();
+            document.body.removeChild(a);
         }
 
+        // --- Breathing ---
         let breathingInterval = null;
-        function startBreathing() {
-            stopBreathing();
-            const circle = document.getElementById('breathe-circle');
+        function toggleBreathing() {
+            const btn = document.getElementById('breathing-btn');
+            const status = document.getElementById('breathing-status');
+            const circle = document.getElementById('breathing-circle');
+            const prompt = document.getElementById('breathing-prompt');
+            const card = document.getElementById('breathing-card');
+
+            if (breathingInterval) {
+                // Stop
+                clearInterval(breathingInterval);
+                breathingInterval = null;
+                btn.innerHTML = `<span class="material-symbols-outlined">play_arrow</span> Start Exercise`;
+                btn.className = "relative z-10 w-full h-16 bg-secondary text-white rounded-2xl font-bold text-xl active-tap mt-4 flex items-center justify-center gap-2";
+                status.textContent = "Take a moment for yourself.";
+                circle.classList.add('hidden');
+                card.classList.remove('min-h-[300px]');
+                return;
+            }
+
+            // Start
+            card.classList.add('min-h-[300px]');
+            circle.classList.remove('hidden');
+            btn.textContent = "Stop";
+            btn.className = "relative z-10 w-full h-16 bg-surface-container-high text-on-surface rounded-2xl font-bold text-xl active-tap mt-4";
+
             let phase = 0;
-            const phases = ["Inhale", "Hold", "Exhale", "Hold"];
-            breathingInterval = setInterval(() => {
-                circle.textContent = phases[phase];
+            const phases = [
+                { text: "Inhale", scale: "scale(1.5)", color: "border-white" },
+                { text: "Hold", scale: "scale(1.5)", color: "border-secondary-fixed" },
+                { text: "Exhale", scale: "scale(1.0)", color: "border-white/50" },
+                { text: "Hold", scale: "scale(1.0)", color: "border-white/20" }
+            ];
+
+            const runPhase = () => {
+                const p = phases[phase];
+                prompt.textContent = p.text;
+                status.textContent = `Concentrate on your breath: ${p.text}`;
+                circle.style.transform = `translateX(-50%) translateY(-50%) ${p.scale}`;
+                circle.className = `absolute left-1/2 top-1/2 w-32 h-32 border-8 rounded-full flex items-center justify-center transition-all duration-[4000ms] ease-in-out ${p.color}`;
                 phase = (phase + 1) % 4;
-            }, 4000);
-        }
-        function stopBreathing() {
-            if (breathingInterval) clearInterval(breathingInterval);
-            document.getElementById('breathe-circle').textContent = "Inhale";
+            };
+
+            runPhase();
+            breathingInterval = setInterval(runPhase, 4000);
         }
 
-        // Init
-        document.getElementById('sodium-total').textContent = `Daily Sodium: ${data[today].sodium} mg`;
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     </script>
 </body>
 </html>
